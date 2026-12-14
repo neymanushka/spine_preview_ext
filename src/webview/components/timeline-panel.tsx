@@ -109,17 +109,6 @@ export const timelinePanelStyles = `
     cursor: pointer;
 }
 .timeline-speed:hover { border-color: var(--accent); }
-@container (max-width: ${COMPACT_TIMELINE_MAX_WIDTH_PX}px) {
-    .timeline-container { flex-wrap: wrap; }
-    .timeline-speed { margin-left: auto; }
-    .timeline-position {
-        display: flex;
-        align-items: center;
-        gap: inherit;
-        flex-basis: 100%;
-        order: 1;
-    }
-}
 .timeline-empty {
     flex: 1;
     min-width: 0;
@@ -128,6 +117,15 @@ export const timelinePanelStyles = `
     white-space: nowrap;
     color: var(--text-secondary);
     font-size: 12px;
+}
+@container (max-width: ${COMPACT_TIMELINE_MAX_WIDTH_PX}px) {
+    .timeline-container { flex-wrap: wrap; }
+    .timeline-speed { margin-left: auto; }
+    .timeline-position, .timeline-empty {
+        flex-basis: 100%;
+        order: 1;
+    }
+    .timeline-position { display: flex; align-items: center; gap: inherit; }
 }`;
 
 type EventMarker = {
@@ -297,7 +295,9 @@ export function TimelinePanel({
       </button>
 
       {idle ? (
-        <span class="timeline-empty">No animation on this track.</span>
+        <span class="timeline-empty" title={animation?.name}>
+          {animation ? `Static pose · ${animation.name}` : 'No animation on this track.'}
+        </span>
       ) : (
         <div class="timeline-position">
           <span
