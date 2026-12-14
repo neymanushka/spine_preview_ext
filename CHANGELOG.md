@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.13.4] - 2026-12-14
+
+### Fixes
+
+- Step by one frame at the exported frame rate with the timeline buttons or
+  arrow keys. Show the frame number and animation FPS on the timeline.
+
 ## [3.13.3] - 2026-12-14
 
 ### Fixes
