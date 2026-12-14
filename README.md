@@ -68,6 +68,13 @@ Play/Pause, scrubbing and frame stepping affect only the selected track. Other
 tracks keep their current playback state. Choosing an animation starts it on the
 selected track without resuming paused tracks. Playback speed applies to all tracks.
 
+Seeking through an animation with physics replays the motion in 1/60-second
+steps while holding other tracks at their current positions. To keep long
+seeks responsive, the preview simulates at most the preceding five seconds.
+Motion that depends on earlier history can differ from continuous playback.
+Try `physics.json` in `demo/straight/demo.atlas` and scrub `shake` past the
+`stop` marker at 1.5 seconds to see the pendulum swing after its pivot stops.
+
 Open Performance to collect actual WebGL draw calls per rendered frame, after
 batching. The side panel shows the latest frame and the peak.
 Opening the panel or switching skeletons starts a fresh measurement.

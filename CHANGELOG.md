@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.13.7] - 2026-12-14
+
+### Fixes
+
+- Rebuild physics motion when scrubbing, jumping to events or stepping through
+  an animation in either direction.
+
 ## [3.13.6] - 2026-12-14
 
 ### Fixes
