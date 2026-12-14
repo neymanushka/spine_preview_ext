@@ -259,17 +259,17 @@ export function usePlayback({
     setPlaying(!!entry);
   }, [skeleton, applyTrackLoops]);
 
-  // Only the runtime knows an event actually fired: deriving it from the
-  // playhead would mean re-implementing the wrapping rules that decide when
-  // `apply()` reports one.
   useEffect(() => {
     const anim = skeleton;
     if (!anim) return;
     const listener: AnimationStateListener = {
+      complete: (entry) => {
+        if (entry.loop) return;
+        entry.timeScale = 0;
+        if (entry === currentEntry()) setPlaying(false);
+      },
       event: (entry, event) => {
         eventLogRef.current?.(event.data.name);
-        // The timeline only draws the active track, so that is the only entry
-        // whose events have a marker to flash.
         if (entry === currentEntry()) flashMarkerRef.current?.(event.time);
       },
     };
