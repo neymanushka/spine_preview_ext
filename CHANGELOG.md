@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.13.5] - 2026-12-14
+
+### Fixes
+
+- Measure render FPS over the full elapsed time so slow and uneven frames
+  no longer inflate the reported rate.
+
 ## [3.13.4] - 2026-12-14
 
 ### Fixes

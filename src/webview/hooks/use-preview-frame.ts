@@ -10,8 +10,10 @@ import type { PerformanceProfiler } from '../performance-stats';
 // of living in state: at 60 fps a state update would re-render the whole tree,
 // animation list included, and the meter would become the thing it measures.
 // The playhead is written the same way, for the same reason.
-const STATS_SMOOTHING = 0.1;
+const UPDATE_TIME_SMOOTHING = 0.1;
+const UPDATE_TIME_DECIMAL_PLACES = 2;
 const STATS_FLUSH_INTERVAL_MS = 250;
+const MS_PER_SECOND = 1000;
 
 export function usePreviewFrame({
   selectedFile,
@@ -58,8 +60,8 @@ export function usePreviewFrame({
 
   useEffect(() => {
     let smoothedUpdateMs = 0;
-    let smoothedFps = 0;
-    let lastFlush = 0;
+    let frameCount = 0;
+    let sampleDurationMs = 0;
 
     const tick = () => {
       const anim = currentAnimRef.current;
@@ -68,18 +70,23 @@ export function usePreviewFrame({
       // Each entry owns its pause through timeScale. Keep updating while any
       // track plays; a zero delta still reapplies scrubs/skins when all pause.
       const anyPlaying = anim.state.tracks.some((entry) => entry && entry.timeScale !== 0);
-      const delta = anyPlaying ? (ticker.deltaMS / 1000) * speedRef.current : 0;
+      const delta = anyPlaying ? (ticker.deltaMS / MS_PER_SECOND) * speedRef.current : 0;
       profiler.update(() => anim.update(delta));
       debugRef.current?.render(overlaysRef.current, overlaysHiddenRef.current);
       const elapsed = performance.now() - startedAt;
       syncTimelineDom();
-      const fps = ticker.deltaMS > 0 ? 1000 / ticker.deltaMS : 0;
-      smoothedUpdateMs += (elapsed - smoothedUpdateMs) * STATS_SMOOTHING;
-      smoothedFps += (fps - smoothedFps) * STATS_SMOOTHING;
-      if (startedAt - lastFlush < STATS_FLUSH_INTERVAL_MS) return;
-      lastFlush = startedAt;
+      smoothedUpdateMs += (elapsed - smoothedUpdateMs) * UPDATE_TIME_SMOOTHING;
+
+      if (ticker.elapsedMS <= 0) return;
+      frameCount++;
+      sampleDurationMs += ticker.elapsedMS;
+      if (sampleDurationMs < STATS_FLUSH_INTERVAL_MS) return;
+
+      const fps = Math.round((frameCount * MS_PER_SECOND) / sampleDurationMs);
+      frameCount = 0;
+      sampleDurationMs = 0;
       if (statsRef.current) {
-        statsRef.current.textContent = `${smoothedUpdateMs.toFixed(2)} ms | ${Math.round(smoothedFps)} fps`;
+        statsRef.current.textContent = `${smoothedUpdateMs.toFixed(UPDATE_TIME_DECIMAL_PLACES)} ms | ${fps} fps`;
       }
     };
 
