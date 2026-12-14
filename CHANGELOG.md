@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.13.3] - 2026-12-14
+
+### Fixes
+
+- Show Play when a non-looping animation ends so one click restarts it.
+
 ## [3.13.2] - 2026-12-14
 
 ### Fixes
