@@ -189,7 +189,7 @@ export function usePlayback({
       const entry = anim.state.setAnimation(track, name, trackLoopsRef.current.get(track) ?? DEFAULT_LOOP);
       setTrackAnimation(entry.animation);
       setTrackAnimations(trackAnimationNames(anim));
-      applyPlaying(true);
+      applyPlaying(entryDuration(entry) > 0);
     },
     [applyPlaying, currentAnimRef],
   );
@@ -251,11 +251,14 @@ export function usePlayback({
     setActiveTrackState(0);
     applyTrackLoops(new Map());
     const firstAnim = skeleton.skeleton.data.animations[0];
-    const entry = firstAnim ? skeleton.state.setAnimation(0, firstAnim.name, DEFAULT_LOOP) : null;
-    setTrackAnimation(entry?.animation ?? null);
-    setTrackAnimations(trackAnimationNames(skeleton));
-    setPlaying(!!entry);
-  }, [skeleton, applyTrackLoops]);
+    if (firstAnim) {
+      selectAnimation(firstAnim.name);
+      return;
+    }
+    setTrackAnimation(null);
+    setTrackAnimations([]);
+    setPlaying(false);
+  }, [skeleton, applyTrackLoops, selectAnimation]);
 
   useEffect(() => {
     const anim = skeleton;
@@ -298,6 +301,7 @@ export function usePlayback({
       },
       [togglePlay, stepFrames],
     ),
+    (trackAnimation?.duration ?? 0) > 0,
   );
 
   return {

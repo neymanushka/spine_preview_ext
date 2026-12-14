@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.13.6] - 2026-12-14
+
+### Fixes
+
+- Show zero-duration animations as static poses on the timeline and disable
+  playback shortcuts for static poses and empty tracks.
+
 ## [3.13.5] - 2026-12-14
 
 ### Fixes
