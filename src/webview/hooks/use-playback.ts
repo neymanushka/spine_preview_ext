@@ -167,9 +167,9 @@ export function usePlayback({
     const entry = currentEntry();
     if (entry) {
       const duration = entryDuration(entry);
-      // A finished one-shot and a manual step to the last frame both sit exactly
-      // on the end; pressing play there should replay rather than do nothing.
-      if (duration > 0 && entry.trackTime >= duration) seekTo(0);
+      // Looping tracks accumulate trackTime across cycles. Only a finished
+      // one-shot or a manual seek to the last frame should restart playback.
+      if (!entry.loop && duration > 0 && entry.trackTime >= duration) seekTo(0);
     }
     if (entry) entry.loop = trackLoopsRef.current.get(activeTrackRef.current) ?? DEFAULT_LOOP;
     applyPlaying(true);

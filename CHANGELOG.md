@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.13.1] - 2026-12-14
+
+### Fixes
+
+- Resume looping animations from the paused position after any number of cycles.
+
 ## [3.13.0] - 2026-11-19
 
 ### Features
