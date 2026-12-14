@@ -2,18 +2,15 @@ import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import type { Animation, AnimationStateListener, Spine, TrackEntry } from '@esotericsoftware/spine-pixi-v8';
 import type { EventLogHandle } from '../components/event-log';
+import { formatTimelinePosition } from '../components/timeline-panel';
 import { useFocusedKeydown } from './use-focused-keydown';
 
 const DEFAULT_SPEED = 1;
 const DEFAULT_LOOP = true;
 // Spine freezes an individual track at timeScale = 0; other entries keep advancing.
 const PLAYING_TRACK_TIME_SCALE = 1;
-// Spine stores times in seconds and has no notion of frames, so stepping picks
-// the rate most skeletons are authored at.
-const FRAME_SECONDS = 1 / 30;
+const DEFAULT_ANIMATION_FPS = 30;
 
-// A range keeps its own arrow-key handling, so only the real text-entry widgets
-// are allowed to swallow the playback shortcuts.
 function isTextEntry(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false;
   if (target.isContentEditable) return true;
@@ -64,6 +61,9 @@ export function usePlayback({
   skeleton: Spine | undefined;
   currentAnimRef: RefObject<Spine | null>;
 }) {
+  const exportedFps = skeleton?.skeleton.data.fps ?? 0;
+  const hasExportedFps = Number.isFinite(exportedFps) && exportedFps > 0;
+  const fps = hasExportedFps ? exportedFps : DEFAULT_ANIMATION_FPS;
   const [activeTrack, setActiveTrackState] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [trackLoops, setTrackLoops] = useState<ReadonlyMap<number, boolean>>(new Map());
@@ -88,8 +88,8 @@ export function usePlayback({
     const entry = currentEntry();
     const time = entry ? positionInAnimation(entry) : 0;
     if (scrubberRef.current) scrubberRef.current.value = String(time);
-    if (timeLabelRef.current) timeLabelRef.current.textContent = `${time.toFixed(3)}s`;
-  }, [currentEntry]);
+    if (timeLabelRef.current) timeLabelRef.current.textContent = formatTimelinePosition(time, fps);
+  }, [currentEntry, fps]);
 
   const applyPlaying = useCallback(
     (value: boolean) => {
@@ -155,12 +155,10 @@ export function usePlayback({
       if (!entry) return;
       applyPlaying(false);
       const from = positionInAnimation(entry);
-      const to = clampTime(from + frames * FRAME_SECONDS, entryDuration(entry));
-      // Only a forward step reports what it crossed. Stepping back would have
-      // to replay the whole span between the two positions to get there.
+      const to = clampTime(from + frames / fps, entryDuration(entry));
       seekTo(to, frames > 0 ? from : to);
     },
-    [applyPlaying, currentEntry, seekTo],
+    [applyPlaying, currentEntry, fps, seekTo],
   );
 
   const startPlaying = useCallback(() => {
@@ -289,8 +287,7 @@ export function usePlayback({
           togglePlay();
           return;
         }
-        // The scrubber already seeks with the arrow keys.
-        if (isRangeInput(e.target)) return;
+        if (isRangeInput(e.target) && e.target !== scrubberRef.current) return;
         if (e.code === 'ArrowLeft') {
           e.preventDefault();
           stepFrames(-1);
@@ -310,6 +307,7 @@ export function usePlayback({
     speed,
     trackAnimation,
     trackAnimations,
+    frameRate: { fps, hasExportedFps },
     speedRef,
     scrubberRef,
     timeLabelRef,

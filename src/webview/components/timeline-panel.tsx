@@ -6,6 +6,9 @@ import type { AnimationEvent } from '../animation-events';
 export const PLAYBACK_SPEEDS = [0.1, 0.25, 0.5, 1, 2, 5] as const;
 
 const SCRUBBER_STEP_SECONDS = 0.001;
+const FPS_DECIMAL_PLACES = 3;
+const TIME_DECIMAL_PLACES = 3;
+const COMPACT_TIMELINE_MAX_WIDTH_PX = 480;
 // The thumb is 12px wide and its centre only travels between 6px and
 // `width - 6px`. Event markers have to use the same inset or they drift away
 // from the playhead towards both ends of the track.
@@ -13,6 +16,15 @@ const THUMB_SIZE_PX = 12;
 // Markers are found by their formatted time, so the attribute and the lookup
 // have to round identically.
 const EVENT_TIME_DIGITS = 3;
+
+const EXPORTED_FPS_TITLE = 'Animation FPS from the Spine export';
+const FALLBACK_FPS_TITLE = 'Default FPS. The export has no valid frame rate.';
+
+const formatTime = (seconds: number) => `${seconds.toFixed(TIME_DECIMAL_PLACES)}s`;
+
+export const formatTimelinePosition = (seconds: number, fps: number) => {
+  return `${formatTime(seconds)}\nFrame ${Math.round(seconds * fps)}`;
+};
 
 export const timelinePanelStyles = `
 .timeline-container {
@@ -45,7 +57,15 @@ export const timelinePanelStyles = `
     font-size: 12px;
     font-variant-numeric: tabular-nums;
 }
-.timeline-time-current { text-align: right; color: var(--text-primary); }
+.timeline-position { display: contents; }
+.timeline-time-current { display: grid; text-align: right; color: var(--text-primary); white-space: pre; }
+.timeline-time-current::before {
+    content: attr(data-end-position);
+    visibility: hidden;
+    grid-area: 1 / 1;
+}
+.timeline-time-current > span { grid-area: 1 / 1; }
+.timeline-fps { display: block; white-space: nowrap; }
 .timeline-track { flex: 1; min-width: 0; padding-top: var(--sp-1); }
 .timeline-range { display: block; width: 100%; margin: 0; }
 /* Markers sit under the track rather than over it, so a click still lands on
@@ -89,6 +109,17 @@ export const timelinePanelStyles = `
     cursor: pointer;
 }
 .timeline-speed:hover { border-color: var(--accent); }
+@container (max-width: ${COMPACT_TIMELINE_MAX_WIDTH_PX}px) {
+    .timeline-container { flex-wrap: wrap; }
+    .timeline-speed { margin-left: auto; }
+    .timeline-position {
+        display: flex;
+        align-items: center;
+        gap: inherit;
+        flex-basis: 100%;
+        order: 1;
+    }
+}
 .timeline-empty {
     flex: 1;
     min-width: 0;
@@ -178,6 +209,7 @@ function LoopIcon() {
 
 export function TimelinePanel({
   animation,
+  frameRate,
   playing,
   loop,
   speed,
@@ -191,6 +223,7 @@ export function TimelinePanel({
   flashRef,
 }: {
   animation: Animation | null;
+  frameRate: { fps: number; hasExportedFps: boolean };
   playing: boolean;
   loop: boolean;
   speed: number;
@@ -227,6 +260,8 @@ export function TimelinePanel({
 
   const duration = animation?.duration ?? 0;
   const idle = duration <= 0;
+  const displayedFps = Number(frameRate.fps.toFixed(FPS_DECIMAL_PLACES));
+  const fpsTitle = frameRate.hasExportedFps ? EXPORTED_FPS_TITLE : FALLBACK_FPS_TITLE;
 
   return (
     <div class="panel timeline-container" data-panel>
@@ -264,8 +299,13 @@ export function TimelinePanel({
       {idle ? (
         <span class="timeline-empty">No animation on this track.</span>
       ) : (
-        <>
-          <span class="timeline-time timeline-time-current" ref={timeLabelRef} />
+        <div class="timeline-position">
+          <span
+            class="timeline-time timeline-time-current"
+            data-end-position={formatTimelinePosition(duration, frameRate.fps)}
+          >
+            <span ref={timeLabelRef} />
+          </span>
           <div class="timeline-track">
             <input
               class="ui-range timeline-range"
@@ -295,8 +335,13 @@ export function TimelinePanel({
               ))}
             </div>
           </div>
-          <span class="timeline-time">{duration.toFixed(3)}s</span>
-        </>
+          <span class="timeline-time">
+            {formatTime(duration)}
+            <span class="timeline-fps" title={fpsTitle}>
+              {displayedFps} FPS{!frameRate.hasExportedFps && '*'}
+            </span>
+          </span>
+        </div>
       )}
 
       <select

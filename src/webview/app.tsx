@@ -72,6 +72,7 @@ export const appStyles = `
 /* Everything right of the left panel is canvas. The timeline is pushed to the
    bottom of that column so it never covers the panels beside it. */
 .stage-column {
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -127,6 +128,7 @@ export function App({
     speed,
     trackAnimation,
     trackAnimations,
+    frameRate,
     speedRef,
     scrubberRef,
     timeLabelRef,
@@ -212,6 +214,7 @@ export function App({
           <EventLog handleRef={eventLogRef} />
           <TimelinePanel
             animation={trackAnimation}
+            frameRate={frameRate}
             playing={playing}
             loop={loop}
             speed={speed}

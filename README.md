@@ -114,6 +114,11 @@ original 100-tile test (50 Normal and 50 Screen).
 - Space - play / pause
 - Left / Right arrow - step one frame, forward reporting the events it crosses
 
+The timeline shows the nearest frame, starting at frame 0, and the frame rate
+used for stepping. An asterisk (30 FPS*) marks the fallback when the skeleton
+export omits the frame rate or supplies an invalid value.
+The FPS in the status bar measures rendering speed.
+
 ## build
 
 ```bash
