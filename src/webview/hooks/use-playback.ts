@@ -226,11 +226,12 @@ export function usePlayback({
       const loops = new Map(trackLoopsRef.current);
       loops.set(activeTrackRef.current, value);
       applyTrackLoops(loops);
-      // Flipping the flag on the live entry keeps the playhead where it is;
-      // re-running setAnimation would snap it back to zero. While paused the
-      // entry stays unlooped - seeking owns it - and the next play applies this.
+
       const entry = currentEntry();
-      if (entry && entry.timeScale !== 0) entry.loop = value;
+      if (!entry) return;
+
+      if (entry.loop && !value) entry.trackTime = positionInAnimation(entry);
+      if (!value || entry.timeScale !== 0) entry.loop = value;
     },
     [applyTrackLoops, currentEntry],
   );

@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.13.2] - 2026-12-14
+
+### Fixes
+
+- Keep the current position when turning off Loop after multiple cycles,
+  including while paused.
+
 ## [3.13.1] - 2026-12-14
 
 ### Fixes
