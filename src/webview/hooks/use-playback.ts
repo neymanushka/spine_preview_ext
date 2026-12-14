@@ -3,6 +3,7 @@ import type { RefObject } from 'preact';
 import type { Animation, AnimationStateListener, Spine, TrackEntry } from '@esotericsoftware/spine-pixi-v8';
 import type { EventLogHandle } from '../components/event-log';
 import { formatTimelinePosition } from '../components/timeline-panel';
+import { seekPhysics } from '../physics-seek';
 import { useFocusedKeydown } from './use-focused-keydown';
 
 const DEFAULT_SPEED = 1;
@@ -126,9 +127,7 @@ export function usePlayback({
       const anim = currentAnimRef.current;
       const entry = currentEntry();
       if (!anim || !entry) return;
-      // A looping entry wraps both `trackTime` and the pose at the end of the
-      // animation, so the last frame could never be held still. Manual seeking
-      // owns the flag and turns it off; starting playback puts it back.
+      seekPhysics(anim, entry, time);
       entry.loop = false;
       entry.trackTime = time;
       // `update()` promotes `nextAnimationLast` into `animationLast`, so the
